@@ -1,0 +1,89 @@
+{
+  "exact_scalar_checks": {
+    "factor_two_alpha": "1/18",
+    "alternate_return_factor": "25/17 + 1/2 < 2",
+    "four_cycle_values": [
+      {
+        "epsilon": "0",
+        "adjacent": "3",
+        "opposite": "4"
+      },
+      {
+        "epsilon": "1/4",
+        "adjacent": "13/3",
+        "opposite": "16/3"
+      },
+      {
+        "epsilon": "1/2",
+        "adjacent": "7",
+        "opposite": "8"
+      },
+      {
+        "epsilon": "99/100",
+        "adjacent": "399",
+        "opposite": "400"
+      }
+    ],
+    "nonreversible_cycle_forward": "16/81",
+    "nonreversible_cycle_backward": "1/81",
+    "L_range_checked": [
+      16,
+      300
+    ]
+  },
+  "exact_directed_algebra": [
+    {
+      "L": 3,
+      "d": 2,
+      "epsilon": "1/17",
+      "B": "4",
+      "alpha": "4/17",
+      "EK_one_norm": "73/612",
+      "cycle_forward": "64/4913",
+      "cycle_backward": "81/4913",
+      "all_targets_exact_identities": true,
+      "maximum_hitting_change": "4781167/3747056"
+    },
+    {
+      "L": 3,
+      "d": 2,
+      "epsilon": "1/101",
+      "B": "4",
+      "alpha": "4/101",
+      "EK_one_norm": "73/3636",
+      "cycle_forward": "42500/3090903",
+      "cycle_backward": "14739/1030301",
+      "all_targets_exact_identities": true,
+      "maximum_hitting_change": "212826542181/1049619248750"
+    }
+  ],
+  "high_precision_tilts": [
+    {
+      "L": 8,
+      "d": 2,
+      "a": "1.0",
+      "digits": 90,
+      "h_far_to_origin": "563026850021.88007830042804009294515",
+      "commute_relative_error": "4.8275726e-82",
+      "nash_williams_check": true
+    },
+    {
+      "L": 4,
+      "d": 3,
+      "a": "2.0",
+      "digits": 90,
+      "h_far_to_origin": "167959887080927.0790585738476336567",
+      "commute_relative_error": "2.7024297e-78",
+      "nash_williams_check": true
+    },
+    {
+      "L": 3,
+      "d": 4,
+      "a": "2.66666666666666666666666666666666666666666666666666666666666666666666666666666666666666667",
+      "digits": 90,
+      "h_far_to_origin": "33389716948483366.020450799773942724",
+      "commute_relative_error": "6.9105139e-76",
+      "nash_williams_check": true
+    }
+  ]
+}

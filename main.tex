@@ -1,0 +1,414 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,microtype,placeins}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+
+\title[Hitting-time robustness of finite Cartesian grids]{Hitting-time robustness of finite Cartesian grids}
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yspennstate@gmail.com}
+\subjclass[2020]{60J10, 05C81, 60G40}
+\keywords{Markov chain robustness, hitting time, finite Cartesian grid, combinatorial Laplacian, Green function, effective resistance}
+
+\begin{document}
+
+\begin{abstract}
+Let $P$ be the simple random walk on the finite Cartesian grid $\{1, \dots, L\}^d$ ($d \ge 2$, $L \ge 2$) with edges joining vertices at Euclidean distance one. At each step, an adaptive adversary chooses a stochastic transition row whose entries lie between $(1 - \varepsilon) P$ and $(1 + \varepsilon) P$, with arbitrary dependence on the history. We prove that for every fixed dimension $d \ge 2$, the largest perturbation radius $\rho_{\mathrm{hit}}(2)$ for which the worst-case expected hitting time increases by at most a factor of two satisfies $\rho_{\mathrm{hit}}(2) = \Theta_d(L^{-1})$. Explicitly, $\rho_{\mathrm{hit}}(2) \ge 1 / (900 d L)$ for all $d, L \ge 2$, and $\rho_{\mathrm{hit}}(2) \le e^{16 / L} - 1 \le 32 / L$ whenever $L \ge \max(32, 8 d)$. The lower bound uses a nonreversible $\ell^1$ perturbation estimate for the combinatorial Green function, and the upper bound uses an admissible reversible conductance tilt with corner cutsets.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For integers $d \ge 2$ and $L \ge 2$, let $G_L = \{1, \dots, L\}^d$ be the $d$-dimensional Cartesian grid graph, where $z \sim x$ denotes Euclidean distance one and $d_x$ is the number of neighbors of $x$ in $G_L$. The simple random walk on $G_L$ has transition kernel
+\[
+P(x, z) = \begin{cases} 1 / d_x, & z \sim x, \\ 0, & \text{otherwise}, \end{cases}
+\]
+with no holding probability at interior or boundary vertices. Given a perturbation radius $0 \le \varepsilon < 1$, a stochastic row $q_x$ on $G_L$ is \emph{$\varepsilon$-admissible} if
+\begin{equation}\label{eq:interval}
+(1 - \varepsilon) P(x, z) \le q_x(z) \le (1 + \varepsilon) P(x, z) \qquad \text{for all } z \in G_L.
+\end{equation}
+An adaptive adversary chooses an $\varepsilon$-admissible row $q_x$ at each step as an arbitrary function of the entire past history. Setting $\tau_y = \inf\{t \ge 0 : X_t = y\}$ and $h_P(x, y) = \E_x \tau_y$, define
+\begin{align*}
+t_{\mathrm{hit}} &= \max_{x, y \in G_L} h_P(x, y), \qquad
+t_{\mathrm{hit}}^+(\varepsilon) = \max_{x, y \in G_L} \sup_{\text{strategies}} \E_x \tau_y, \\
+\rho_{\mathrm{hit}}(2) &= \sup\bigl\{\varepsilon \in [0, 1) : t_{\mathrm{hit}}^+(\varepsilon) \le 2 t_{\mathrm{hit}}\bigr\}.
+\end{align*}
+Here $\tau_y = 0$ when starting at $y$; Section~\ref{sec:scope} verifies that including positive-time return expectations yields the same $\Theta_d(L^{-1})$ scaling.
+
+Zuckerman~\cite{Zuckerman2026} introduced this multiplicative Markov-chain robustness framework and proved the general mixing-time lower bound $\rho_{\mathrm{hit}} = \Omega(1 / t_{\mathrm{mix}})$ for a sufficiently large constant slowdown factor (\cite[Theorems~1.10 and~4.2]{Zuckerman2026}), together with an $\Omega(1 / \Delta)$ bound for trees (\cite[Theorem~1.11]{Zuckerman2026}) and exact $\Theta(1 / n)$ scaling on paths and cycles (\cite[Theorem~4.7]{Zuckerman2026}). On the $d$-dimensional grid $G_L$, the mixing time has order $L^2$, so the general mixing-time proof of~\cite[Theorem~4.2]{Zuckerman2026} gives only $\Omega(L^{-2})$ and does not yield a factor-two slowdown guarantee. Similarly, the regular-graph distance tilt of~\cite[Theorem~4.5]{Zuckerman2026} does not directly treat boundary degrees or supply the two-dimensional logarithmic resistance factor, and~\cite[Section~1.10]{Zuckerman2026} explicitly singled out higher-dimensional grids as an open family. By replacing mixing-time coupling with a nonreversible $\ell^1$ Green-function perturbation bound and combining an admissible boundary conductance tilt with corner cutsets, we determine the exact order $\Theta_d(L^{-1})$ of $\rho_{\mathrm{hit}}(2)$ on $G_L$ in every dimension $d \ge 2$ with explicit constants.
+
+\begin{theorem}[Hitting-time robustness of finite Cartesian grids]\label{thm:main}
+For every integer $d \ge 2$ and every integer $L \ge 2$,
+\begin{equation}\label{eq:lower-main}
+\rho_{\mathrm{hit}}(2) \ge \frac{1}{900 d L}.
+\end{equation}
+Conversely, whenever $L \ge \max(32, 8 d)$,
+\begin{equation}\label{eq:upper-main}
+\rho_{\mathrm{hit}}(2) \le e^{16 / L} - 1 \le \frac{32}{L}.
+\end{equation}
+In particular, $\rho_{\mathrm{hit}}(2) = \Theta_d(L^{-1})$ as $L \to \infty$ for every fixed $d \ge 2$.
+\end{theorem}
+
+Intuitively, why is the robustness scale $L^{-1}$ rather than the inverse mixing time $L^{-2}$? Although a random walk takes time $\Theta(L^2)$ to mix on $G_L$, a multiplicative perturbation of size $\varepsilon$ at each step can act coherently along at most the diameter $\Theta(L)$ of the grid: an adversarial drift of strength $\varepsilon$ away from a corner changes the effective potential by $\exp(\Theta(\varepsilon L))$, which doubles opposite-corner commute times once $\varepsilon = \Theta(L^{-1})$. Conversely, to prevent any adaptive—possibly nonreversible—adversary from doubling hitting times, it suffices to control the $\ell^1$ total variation $B(G_L)$ of the combinatorial Laplacian Green function $K$ along directed edges (Proposition~\ref{prop:perturb}). Because the grid heat kernel factors across the $d$ coordinate paths, its time-integrated edge variation scales linearly with $d L$ rather than quadratically with $L^2$ (Lemma~\ref{lem:gridB}), matching the conductance-tilt upper bound up to a dimension-dependent constant.
+
+The adverse distance-tilt mechanism builds on~\cite[Theorem~4.5]{Zuckerman2026}, adapted here to a nonregular graph with boundary and combined with an explicit two-dimensional logarithmic corner-cutset resistance estimate. Table~\ref{tab:notation} summarizes the notation used throughout.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of notation.}
+\label{tab:notation}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{.26\textwidth}p{.68\textwidth}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$G_L, L, d$ & Finite Cartesian grid $\{1, \dots, L\}^d$, side length $L \ge 2$, and dimension $d \ge 2$ \\
+$P, Q, \varepsilon$ & Simple random walk, stationary admissible kernel, and perturbation radius \\
+$\tau_y, h_P(x, y)$ & Hitting time of $y$ (allowing $t = 0$) and its expectation $\E_x \tau_y$ \\
+$t_{\mathrm{hit}}, t_{\mathrm{hit}}^+(\varepsilon), \rho_{\mathrm{hit}}(2)$ & Baseline maximum hitting time, adaptive perturbed maximum, and factor-two radius \\
+$n, \boldsymbol{d}, D, M$ & Vertex count $L^d$, degree vector, $\diag(d_x)$, and total degree $M = \sum_x d_x = 2|E|$ \\
+$\mathcal{L}, K, \Pi$ & Combinatorial Laplacian $D - A$, pseudoinverse $K$, and $\Pi = \one \one^{\mathsf{T}} / n$ \\
+$B(G), K_*$ & Directed Green variation $\max_y \sum_x \sum_{z \sim x} |K(z, y) - K(x, y)|$ and $\max_{x, y} |K(x, y)|$ \\
+$R_{xy}, R_{xy}^c, W$ & Unit and weighted effective resistances, and total weighted degree $W$ \\
+$s(x), a$ & Corner $\ell^1$-distance $\sum_{j = 1}^d (x_j - 1)$ and conductance-tilt parameter $a = 8 / L$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reduction to stationary kernels and Green-function perturbation}\label{sec:perturb}
+
+We first verify on any finite connected graph that the adaptive worst-case hitting time of a fixed target is realized by a stationary admissible Markov chain.
+
+\begin{lemma}[Stationary optimality]\label{lem:stationary}
+On any finite connected simple graph $G$ and for any $0 \le \varepsilon < 1$, the maximum expected hitting time $\sup_{\mathrm{strategies}} \E_x \tau_y$ of a fixed target $y$ is achieved simultaneously for all starting vertices $x$ by a single stationary $\varepsilon$-admissible kernel $Q$.
+\end{lemma}
+
+\begin{proof}
+Let $D_0$ be the diameter and $\Delta_0$ the maximum degree of $G$. Conditional on any past history, following a prescribed shortest path from the current vertex to $y$ succeeds with probability at least $p = ((1 - \varepsilon) / \Delta_0)^{D_0} > 0$, so $\Prb(\tau_y > k D_0) \le (1 - p)^k$ under every strategy. Hence all expected hitting times are uniformly bounded by $D_0 / p$.
+
+Let $v_m(x) = \sup_{\mathrm{strategies}} \E_x \min(\tau_y, m)$. Finite-horizon dynamic programming gives $v_0 \equiv 0$, $v_m(y) = 0$, and
+\[
+v_{m + 1}(x) = 1 + \max_{q_x} \sum_z q_x(z) v_m(z) \qquad (x \ne y),
+\]
+maximized over $\varepsilon$-admissible rows $q_x$. The bounded nondecreasing sequence $v_m$ converges uniformly on the finite vertex set to a finite limit $v$. By compactness of each admissible row polytope, $v$ solves the same Bellman equation. Pick a maximizing admissible row at each $x \ne y$ and any admissible row at $y$, forming a stationary kernel $Q$. Iterating the Bellman identity along the $Q$-chain yields $v(x) = \E_x^Q \min(\tau_y, m) + \E_x^Q[v(X_m)\one_{\{\tau_y > m\}}]$; the geometric tail bound sends the remainder to zero as $m \to \infty$, giving $v(x) = \E_x^Q \tau_y$. By monotone convergence, $\sup_{\mathrm{strategies}} \E_x \tau_y = \sup_m v_m(x) = v(x)$.
+\end{proof}
+
+Now let $G = (V, E)$ be any finite connected simple graph on $n \ge 2$ vertices with degree vector $\boldsymbol{d}$, $D = \diag(d_x)$, $M = \sum_x d_x = 2|E|$, combinatorial Laplacian $\mathcal{L} = D - A$, and projection $\Pi = \one \one^{\mathsf{T}} / n$. Its Moore--Penrose pseudoinverse $K$ is symmetric positive semidefinite and satisfies $K \one = 0$ and $\mathcal{L} K = K \mathcal{L} = I - \Pi$. Define
+\begin{equation}\label{eq:B-def}
+B(G) = \max_{y \in V} \sum_{x \in V} \sum_{z \sim x} |K(z, y) - K(x, y)|, \qquad K_* = \max_{x, y \in V} |K(x, y)|,
+\end{equation}
+where each undirected edge appears once in each direction in the sum.
+
+For a fixed target $y$, the first-step hitting equations for the simple walk $P$ read $(\mathcal{L} h_y)(x) = d_x$ for $x \ne y$ and $\one^{\mathsf{T}} \mathcal{L} h_y = 0$, so $\mathcal{L} h_y = \boldsymbol{d} - M e_y$. Inverting on $\one^\perp$ yields
+\begin{equation}\label{eq:hformula}
+h_P(x, y) = (K \boldsymbol{d})_x - (K \boldsymbol{d})_y + M\bigl(K(y, y) - K(x, y)\bigr),
+\end{equation}
+and symmetrizing recovers the unit-conductance effective resistance and commute-time identity
+\begin{equation}\label{eq:commute}
+R_{xy} = K(x, x) + K(y, y) - 2 K(x, y), \qquad h_P(x, y) + h_P(y, x) = M R_{xy}.
+\end{equation}
+The same derivation holds for any symmetric positive edge conductances $c_{xz}$, replacing $M$ by $W = \sum_x \sum_{z \sim x} c_{xz}$ and $R_{xy}$ by the weighted resistance $R_{xy}^c$. Because $K$ is positive semidefinite, $|K(x, y)| \le \sqrt{K(x, x) K(y, y)} \le \max_z K(z, z)$. Averaging~\eqref{eq:commute} over $z \in V$ gives $\frac{1}{n} \sum_z R_{yz} = K(y, y) + \frac{\operatorname{tr} K}{n} \ge K(y, y)$, and hence
+\begin{equation}\label{eq:Kstar}
+M K_* \le M \max_{x, y} R_{xy} \le 2 t_{\mathrm{hit}}.
+\end{equation}
+
+\begin{proposition}[Nonreversible $\ell^1$ Green-function perturbation bound]\label{prop:perturb}
+Let $G$ be a finite connected simple graph and let $0 \le \varepsilon < 1$. If $\alpha = \varepsilon B(G) < 1 / 2$, then
+\begin{equation}\label{eq:slowdown}
+t_{\mathrm{hit}}^+(\varepsilon) \le \Bigl(1 + \frac{16 \alpha}{1 - 2 \alpha}\Bigr) t_{\mathrm{hit}}.
+\end{equation}
+In particular, $\rho_{\mathrm{hit}}(2) \ge 1 / (18 B(G))$ whenever $18 B(G) > 1$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:stationary}, it suffices to bound $h_Q(x, y)$ for an arbitrary stationary $\varepsilon$-admissible kernel $Q$. Write $\mathcal{L}_Q = D(I - Q) = \mathcal{L} + E$, where $E = D(P - Q)$ satisfies $E \one = 0$, $E(x, x) = 0$, and $|E(x, z)| = d_x |P(x, z) - Q(x, z)| \le \varepsilon$ whenever $z \sim x$ (and $E(x, z) = 0$ otherwise). Row-sum cancellation $E \one = 0$ gives
+\[
+(E K)(x, y) = \sum_{z \sim x} E(x, z)\bigl(K(z, y) - K(x, y)\bigr),
+\]
+so the induced $\ell^1$ column-sum operator norm $\|A\|_1 = \max_y \sum_x |A(x, y)|$ satisfies
+\begin{equation}\label{eq:EK-norm}
+\|E K\|_1 \le \varepsilon B(G) = \alpha < \frac{1}{2}.
+\end{equation}
+Put $S = I + E K$ and $T = S^{-1}$. By the Neumann series,
+\[
+\|T - I\|_1 \le \beta := \frac{\alpha}{1 - \alpha} < 1, \qquad \|T\|_1 \le 1 + \beta.
+\]
+Because $E \one = 0$ implies $E \Pi = 0$, the left-sided factorization reads
+\begin{equation}\label{eq:factorization}
+S \mathcal{L} = \mathcal{L} + E K \mathcal{L} = \mathcal{L} + E(I - \Pi) = \mathcal{L} + E = \mathcal{L}_Q.
+\end{equation}
+Define the row vector $w^{\mathsf{T}} = \one^{\mathsf{T}} T$. Then $w^{\mathsf{T}} \mathcal{L}_Q = \one^{\mathsf{T}} T S \mathcal{L} = \one^{\mathsf{T}} \mathcal{L} = 0$, and for every vertex $y$,
+\[
+|w_y - 1| = \bigl|\bigl(\one^{\mathsf{T}}(T - I)\bigr)_y\bigr| \le \|T - I\|_1 \le \beta < 1,
+\]
+so $w_y \ge 1 - \beta > 0$ (note that $w$ is a left nullvector of $\mathcal{L}_Q = D(I - Q)$, not generally the stationary distribution of $Q$).
+
+Fix a target $y \in V$ and define
+\[
+c = \frac{w^{\mathsf{T}} \boldsymbol{d}}{w_y}, \qquad b = \boldsymbol{d} - c e_y, \qquad b_0 = \boldsymbol{d} - M e_y, \qquad v = T b.
+\]
+Because $c - M = \bigl((w - \one)^{\mathsf{T}} \boldsymbol{d} - (w_y - 1) M\bigr) / w_y$ and $|(w - \one)^{\mathsf{T}} \boldsymbol{d}| \le \beta M$, we have
+\[
+|c - M| \le \frac{2 \beta}{1 - \beta} M, \qquad \|b_0\|_1 = 2(M - d_y) \le 2 M.
+\]
+Therefore
+\[
+\|v - b_0\|_1 \le \|(T - I) b_0\|_1 + \|T(b - b_0)\|_1 \le 2 \beta M + (1 + \beta) \frac{2 \beta M}{1 - \beta} = \frac{4 \beta M}{1 - \beta} = \frac{4 \alpha M}{1 - 2 \alpha}.
+\]
+Furthermore, $\one^{\mathsf{T}} v = \one^{\mathsf{T}} T b = w^{\mathsf{T}} b = w^{\mathsf{T}} \boldsymbol{d} - c w_y = 0$, so $\Pi v = 0$. By~\eqref{eq:factorization},
+\[
+\mathcal{L}_Q K v = S \mathcal{L} K v = S(I - \Pi) v = S v = b.
+\]
+Consequently $u(x) := (K v)_x - (K v)_y$ satisfies $(\mathcal{L}_Q u)(x) = b_x = d_x$ for all $x \ne y$ and $u(y) = 0$. Because $Q$ is irreducible ($\varepsilon < 1$), this system uniquely characterizes $h_Q(\cdot, y)$, so $h_Q(x, y) = (K v)_x - (K v)_y$. Comparing with $h_P(x, y) = (K b_0)_x - (K b_0)_y$ and applying~\eqref{eq:Kstar} yields
+\[
+|h_Q(x, y) - h_P(x, y)| \le 2 K_* \|v - b_0\|_1 \le \frac{8 \alpha M K_*}{1 - 2 \alpha} \le \frac{16 \alpha}{1 - 2 \alpha} t_{\mathrm{hit}}.
+\]
+Setting $\alpha = 1 / 18$ gives $1 + 16 \alpha / (1 - 2 \alpha) = 2$, completing the proof.
+\end{proof}
+
+\section{Green-function variation on the grid}\label{sec:gridB}
+
+We now bound $B(G_L)$ linearly in $d L$ using the product structure of the continuous-time grid heat kernel.
+
+\begin{lemma}[Linear Green-function variation on Cartesian grids]\label{lem:gridB}
+For every integer $d \ge 1$ and every integer $L \ge 2$, $B(G_L) \le 50 d L$.
+\end{lemma}
+
+\begin{proof}
+Let $p_t(i, j)$ be the continuous-time heat kernel $e^{-t \mathcal{L}_{\mathrm{path}}}$ of the combinatorial Laplacian on the path $\{1, \dots, L\}$ (an auxiliary continuous-time tool that leaves the discrete-time walk unchanged). Its orthonormal eigenfunctions and eigenvalues are
+\[
+\phi_0(i) = L^{-1 / 2}, \qquad \phi_k(i) = \sqrt{\frac{2}{L}} \cos\frac{\pi k (i - 1 / 2)}{L}, \qquad \lambda_k = 4 \sin^2\frac{\pi k}{2 L} \qquad (1 \le k \le L - 1).
+\]
+Using $\frac{2}{\pi} \theta \le \sin \theta \le \theta$ on $[0, \pi / 2]$ gives
+\begin{equation}\label{eq:eig}
+\frac{4 k^2}{L^2} \le \lambda_k \le \frac{\pi^2 k^2}{L^2}, \qquad \phi_k(j)^2 \le \frac{2}{L} \qquad (1 \le k \le L - 1).
+\end{equation}
+For $t > 0$ and $j \in \{1, \dots, L\}$, set $V_t(j) = \sum_{i = 1}^{L - 1} |p_t(i + 1, j) - p_t(i, j)|$. By Cauchy--Schwarz and the Dirichlet energy identity on the path,
+\begin{align*}
+V_t(j)^2
+&\le (L - 1) \sum_{i = 1}^{L - 1} \bigl(p_t(i + 1, j) - p_t(i, j)\bigr)^2 \\
+&= (L - 1) \sum_{k = 1}^{L - 1} \lambda_k e^{-2 \lambda_k t} \phi_k(j)^2
+\le \frac{2 \pi^2}{L^2} \sum_{k = 1}^\infty k^2 e^{-8 k^2 t / L^2}.
+\end{align*}
+We claim that for $s > 0$,
+\begin{equation}\label{eq:scalar}
+\sum_{k = 1}^\infty k^2 e^{-8 k^2 s} \le \begin{cases} s^{-3 / 2}, & 0 < s \le 1, \\ e^{-4 s}, & s \ge 1. \end{cases}
+\end{equation}
+For $0 < s \le 1$, monotonicity on each interval $[k - 1, k]$ bounds $k^2 e^{-8 k^2 s} \le \int_{k - 1}^k (x + 1)^2 e^{-8 s x^2} \,\mathrm{d}x$, so the series is at most
+\[
+\int_0^\infty (x^2 + 2 x + 1) e^{-8 s x^2} \,\mathrm{d}x = \frac{\sqrt{\pi}}{4 (8 s)^{3 / 2}} + \frac{1}{8 s} + \frac{\sqrt{\pi}}{2 \sqrt{8 s}} \le \Bigl(\frac{1}{32} + \frac{1}{8} + \frac{1}{2}\Bigr) s^{-3 / 2} < s^{-3 / 2}.
+\]
+For $s \ge 1$, we have $8 k^2 s \ge 4 s + 4 k^2$, and $\sum_{k = 1}^\infty k^2 e^{-4 k^2} \le \sum_{k = 1}^\infty k^2 e^{-4 k} = e^{-4}(1 + e^{-4}) / (1 - e^{-4})^3 < 1$ since $e^{-4} < 1 / 16$. Substituting $s = t / L^2$ and integrating $\sqrt{\text{\eqref{eq:scalar}}}$ yields, uniformly in $j$,
+\begin{equation}\label{eq:pathintegral}
+\int_0^\infty V_t(j)\,\mathrm{d}t \le \sqrt{2} \pi L \left(\int_0^1 s^{-3 / 4}\,\mathrm{d}s + \int_1^\infty e^{-2 s}\,\mathrm{d}s\right) = \sqrt{2} \pi L \Bigl(4 + \frac{e^{-2}}{2}\Bigr) < 5 \sqrt{2} \pi L.
+\end{equation}
+
+Because the combinatorial Laplacian of $G_L$ is the Cartesian sum of the $d$ coordinate path Laplacians, its continuous-time heat kernel factors as $H_t(x, y) = \prod_{j = 1}^d p_t(x_j, y_j)$, and $K = \int_0^\infty (H_t - \Pi)\,\mathrm{d}t$. The constant matrix $\Pi$ cancels in $K(z, y) - K(x, y)$. For a fixed $t > 0$ and $y \in G_L$, summing $|H_t(z, y) - H_t(x, y)|$ over all directed edges along coordinate $j$ gives exactly $2 V_t(y_j)$, because $\sum_{x_r} p_t(x_r, y_r) = 1$ for every $r \ne j$. By the triangle inequality and~\eqref{eq:pathintegral},
+\[
+B(G_L) \le \max_{y \in G_L} \left(2 \sum_{j = 1}^d \int_0^\infty V_t(y_j)\,\mathrm{d}t\right) < 10 \sqrt{2} \pi d L < 50 d L,
+\]
+using $\sqrt{2} < 3 / 2$ and $\pi < 22 / 7$.
+\end{proof}
+
+Applying Proposition~\ref{prop:perturb} with $\varepsilon = 1 / (900 d L)$ gives $\alpha = \varepsilon B(G_L) \le 1 / 18$, proving the lower bound~\eqref{eq:lower-main} in Theorem~\ref{thm:main}.
+
+\section{Conductance-tilt upper bound}\label{sec:upper}
+
+We first record a coarse explicit upper bound on the baseline hitting time $t_{\mathrm{hit}}(G_L)$. Set
+\[
+g_d(L) = \begin{cases} 1 + \log L, & d = 2, \\ 1, & d \ge 3, \end{cases}
+\qquad A_d = d^2 4^d.
+\]
+
+\begin{lemma}[Baseline hitting-time bound]\label{lem:baseline}
+For every $d \ge 2$ and $L \ge 2$, $t_{\mathrm{hit}}(G_L) \le A_d L^d g_d(L)$.
+\end{lemma}
+
+\begin{proof}
+Each product eigenfunction $\phi_k$ ($k \in \{0, \dots, L - 1\}^d \setminus \{0\}$) satisfies $\phi_k(x)^2 \le 2^d / L^d$ and has eigenvalue $\sum_{j = 1}^d \lambda_{k_j} \ge 4 \|k\|_2^2 / L^2$. Grouping nonzero wavevectors by $m = \|k\|_\infty \in \{1, \dots, L - 1\}$, each shell contains $(m + 1)^d - m^d \le d 2^{d - 1} m^{d - 1}$ indices and satisfies $\|k\|_2 \ge m$, so
+\[
+\max_{x \in G_L} K(x, x) \le 2^{d - 2} L^{2 - d} \sum_{k \ne 0} \frac{1}{\|k\|_2^2} \le d 2^{2 d - 3} L^{2 - d} \sum_{m = 1}^{L - 1} m^{d - 3}.
+\]
+The final sum is at most $1 + \log L$ for $d = 2$ and at most $L^{d - 2}$ for $d \ge 3$, giving $\max_x K(x, x) \le d 2^{2 d - 3} g_d(L)$. Since $\max_{x, y} R_{xy} \le 4 \max_x K(x, x)$ and $M \le 2 d L^d$, the commute identity~\eqref{eq:commute} gives $t_{\mathrm{hit}}(G_L) \le M \max_{x, y} R_{xy} \le d^2 4^d L^d g_d(L)$.
+\end{proof}
+
+Now set $a = 8 / L$, write $s(x) = \sum_{j = 1}^d (x_j - 1)$ for the graph distance from the corner $o = (1, \dots, 1)$, and equip each edge $\{x, z\}$ with symmetric conductance
+\begin{equation}\label{eq:tilt}
+c_{xz} = \exp\bigl(a (s(x) + s(z))\bigr).
+\end{equation}
+Define the reversible transition kernel $Q(x, z) = c_{xz} / \sum_{u \sim x} c_{xu}$. Because $s(z) - s(x) \in \{-1, 1\}$ on every edge, every neighbor $z \sim x$ satisfies $e^{-a} \le c_{xz} / e^{2 a s(x)} \le e^a$, and hence
+\begin{equation}\label{eq:admissible}
+e^{-2 a} \le \frac{Q(x, z)}{P(x, z)} \le e^{2 a}.
+\end{equation}
+Thus $Q$ is $\varepsilon_L$-admissible with $\varepsilon_L = e^{2 a} - 1 = e^{16 / L} - 1$, because $e^{-2 a} = 1 / (1 + \varepsilon_L) \ge 1 - \varepsilon_L$. Whenever $L \ge 32$, we have $2 a \le 1 / 2$ and hence $\varepsilon_L \le 4 a = 32 / L < 1$ (using $e^u - 1 \le 2 u$ on $[0, 1]$).
+
+To lower-bound the total weighted degree $W = \sum_x \sum_{z \sim x} c_{xz}$, restrict to edges inside the upper subgrid $U = \{\lfloor L / 2 \rfloor + 1, \dots, L\}^d$ of side $n_0 = \lceil L / 2 \rceil \ge L / 2$. Every vertex $x \in U$ has $s(x) \ge d \lfloor L / 2 \rfloor$, so every edge $\{x, z\}$ inside $U$ has $s(x) + s(z) \ge d(L - 1)$. Since $U$ contains $d (n_0 - 1) n_0^{d - 1}$ undirected edges and $2(n_0 - 1) \ge L / 2$ for $L \ge 4$,
+\begin{equation}\label{eq:mass}
+W \ge 2 d (n_0 - 1) n_0^{d - 1} e^{a d (L - 1)} \ge d 2^{-d} L^d e^{8 d - 1} \qquad (L \ge 8 d).
+\end{equation}
+For opposite corners $o = (1, \dots, 1)$ and $b = (L, \dots, L)$, the weighted commute identity gives
+\begin{equation}\label{eq:weightedcommute}
+t_{\mathrm{hit}}(Q) \ge \frac{1}{2}\bigl(h_Q(o, b) + h_Q(b, o)\bigr) = \frac{1}{2} W R_{ob}^c.
+\end{equation}
+By the Nash--Williams cutset inequality (applying Cauchy--Schwarz to the unit electrical flow across pairwise edge-disjoint separating cutsets $F_r$), $R_{ob}^c \ge \sum_r \bigl(\sum_{e \in F_r} c_e\bigr)^{-1}$.
+\begin{itemize}
+\item \emph{Case $d = 2$.} Set $m = \lfloor L / 4 \rfloor$. For $0 \le r < m$, the cutset $F_r$ between $\{s \le r\}$ and $\{s \ge r + 1\}$ separates $o$ from $b$, is pairwise edge-disjoint across $r$, and consists of $2(r + 1)$ edges (since $r < L - 1$), each of conductance $e^{a(2 r + 1)} \le e^{2 a m} \le e^4$. Hence for $L \ge 16$,
+\[
+R_{ob}^c \ge \frac{e^{-4}}{2} \sum_{j = 1}^m \frac{1}{j} \ge \frac{e^{-4}}{2} \log(m + 1) \ge \frac{e^{-4}}{2} \log\frac{L}{4} \ge \frac{e^{-4}}{4} \log L \ge \frac{e^{-4}}{8} g_2(L).
+\]
+Combining with~\eqref{eq:mass} and~\eqref{eq:weightedcommute} gives
+\[
+t_{\mathrm{hit}}(Q) \ge \frac{1}{2} \cdot \frac{1}{2} L^2 e^{15} \cdot \frac{e^{-4}}{8} g_2(L) = \frac{e^{11}}{32} L^2 g_2(L) > 128 L^2 g_2(L) \ge 2 t_{\mathrm{hit}}(P),
+\]
+using $e^{11} > 4096 = 32 \cdot 128$ and Lemma~\ref{lem:baseline} ($A_2 = 64$).
+\item \emph{Case $d \ge 3$.} The single cutset of $d$ edges incident to $o$ has conductance $e^a$ per edge, so $R_{ob}^c \ge 1 / (d e^a) \ge 1 / (d e)$ (since $L \ge 8 d \implies a \le 1$). Combining with~\eqref{eq:mass} and~\eqref{eq:weightedcommute} yields
+\[
+t_{\mathrm{hit}}(Q) \ge 2^{-d - 1} L^d e^{8 d - 2} > 2 d^2 4^d L^d \ge 2 t_{\mathrm{hit}}(P),
+\]
+because $2 \log d + (3 d + 2) \log 2 \le 2(d - 1) + (3 d + 2) = 5 d < 8 d - 2$ for every $d \ge 3$.
+\end{itemize}
+Because $t_{\mathrm{hit}}^+(\varepsilon)$ is nondecreasing in $\varepsilon$, $t_{\mathrm{hit}}^+(\varepsilon_L) \ge t_{\mathrm{hit}}(Q) > 2 t_{\mathrm{hit}}(P)$ proves $\rho_{\mathrm{hit}}(2) \le \varepsilon_L \le 32 / L$, completing the proof of Theorem~\ref{thm:main}. Figure~\ref{fig:resistance} illustrates the separate growth of $W$, $R_{ob}^c$, and $W R_{ob}^c$ along admissible conductance tilts on finite grids.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_effective_resistance_profile.pdf}
+\caption{Relative growth of total weighted degree $W$, opposite-corner effective resistance $R_{ob}^c$, and commute time $C_{ob} = W R_{ob}^c$ under the admissible conductance tilt~\eqref{eq:tilt} with $a = \frac{1}{2} \log(1 + \varepsilon)$ on $G_6 \subset \mathbb{Z}^2$, $G_4 \subset \mathbb{Z}^3$, and $G_3 \subset \mathbb{Z}^4$ across 41 radii $\varepsilon \in [0, 0.4]$.}
+\label{fig:resistance}
+\end{figure}
+
+\section{Exact small case, computational checks, and scope}\label{sec:scope}
+
+On the smallest grid $G_2 = \{1, 2\}^2$ (the four-cycle), the exact robustness curve has a closed form.
+
+\begin{proposition}[Exact formula on the $2 \times 2$ grid]\label{prop:square}
+On $G_2$ in dimension $d = 2$, $t_{\mathrm{hit}}^+(\varepsilon) = 4 / (1 - \varepsilon)$ for all $0 \le \varepsilon < 1$, and consequently $\rho_{\mathrm{hit}}(2) = 1 / 2$.
+\end{proposition}
+
+\begin{proof}
+Fix a target $y$ on the four-cycle. By reflection symmetry, the two neighbors of $y$ share an optimal value $A$ and the opposite vertex has value $B$. At a neighbor of $y$, maximizing expected hitting time places probability $(1 + \varepsilon) / 2$ on the opposite vertex and $(1 - \varepsilon) / 2$ on $y$, giving $A = 1 + \frac{1 + \varepsilon}{2} B$ and $B = 1 + A$. Solving gives $B = 4 / (1 - \varepsilon)$ and $A = (3 + \varepsilon) / (1 - \varepsilon)$; since $B > A \ge 0$, these satisfy the Bellman equations and achieve $t_{\mathrm{hit}}^+(\varepsilon)$ by Lemma~\ref{lem:stationary}.
+\end{proof}
+
+Two standalone Python scripts archived in the companion repository test the matrix identities and finite-grid scaling computationally (strictly as empirical evidence, not as a proof of Theorem~\ref{thm:main}):
+\begin{itemize}
+\item \texttt{explore.py} computes $\rho_{\mathrm{hit}}(2)$ by policy iteration over all symmetry-distinct targets (cross-checked against an explicit Bellman linear program on small grids), covering $d = 2$ ($L \le 24$) and $d = 3$ ($L \le 8$), and verifies the scalar heat-kernel bounds~\eqref{eq:scalar}, path variation integrals~\eqref{eq:pathintegral}, baseline bound, and cutset inequalities. Representative computed values are listed in Table~\ref{tab:num} and plotted with $d = 4$ ($L \le 5$) in Figure~\ref{fig:scaling}.
+\item \texttt{independent\_audit.py} constructs an exact-rational nonreversible perturbation on the $3 \times 3$ grid (verifying a non-unit cycle product, the left factorization $\mathcal{L}_Q = (I + E K) \mathcal{L}$, left stationary weights $w$, and the $\ell^1$ error bound~\eqref{eq:slowdown} across all nine targets), evaluates 90-digit commute identities on ill-conditioned high-tilt grids, and enumerates all eight stationary policies on the four-cycle at $\varepsilon = 1 / 4$. Figure~\ref{fig:verification} displays the exact rational Green-column variations on $G_3 = \{1, 2, 3\}^2$ (illustrating why the maximum over targets $B(G_3) = 4$ is strictly larger than the center-column variation $8 / 3$) together with the verification coverage.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Numerically computed baseline hitting times and factor-two robustness thresholds $\rho_{\mathrm{hit}}(2)$ from policy iteration.}
+\label{tab:num}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$d$ & $L$ & $t_{\mathrm{hit}}$ & numerical $\rho_{\mathrm{hit}}(2)$ & numerical $L \rho_{\mathrm{hit}}(2)$ \\
+\midrule
+2 & 2 & 4.000000 & 0.500000 & 1.000000 \\
+2 & 4 & 44.571429 & 0.168113 & 0.672452 \\
+2 & 8 & 305.645397 & 0.064636 & 0.517090 \\
+2 & 16 & 1732.089475 & 0.028206 & 0.451294 \\
+2 & 24 & 4553.120143 & 0.017902 & 0.429643 \\
+3 & 2 & 10.000000 & 0.405757 & 0.811513 \\
+3 & 4 & 161.747899 & 0.108491 & 0.433962 \\
+3 & 6 & 662.241223 & 0.059204 & 0.355226 \\
+3 & 8 & 1719.132960 & 0.040020 & 0.320163 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_grid_hitting_robustness_scaling.pdf}
+\caption{Numerically computed factor-two hitting-time robustness $\rho_{\mathrm{hit}}(2)$ on finite grids $\{1, \dots, L\}^d$ for $d = 2$ ($2 \le L \le 24$), $d = 3$ ($2 \le L \le 8$), and $d = 4$ ($2 \le L \le 5$): (a) bracket midpoints and (b) rescaled values $L \rho_{\mathrm{hit}}(2)$.}
+\label{fig:scaling}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_referee_patch_verification.pdf}
+\caption{(a) Exact rational directed Green-column variations on $G_3 = \{1, 2, 3\}^2$ across all nine targets, contrasting the center column ($8 / 3$) with the maximum $B(G_3) = 4$. (b) Summary of finite exact-rational, 90-digit, and policy-iteration test counts across the companion scripts.}
+\label{fig:verification}
+\end{figure}
+
+\subsection*{Return-time convention, nonreversibility, and open questions}
+First, admissible perturbations on $G_L$ need not be reversible: on $G_2$, assigning $(1 + \varepsilon) / 2$ clockwise and $(1 - \varepsilon) / 2$ counterclockwise is $\varepsilon$-admissible with unequal opposite cycle products for every $\varepsilon > 0$. This is why Proposition~\ref{prop:perturb} avoids any reversibility hypothesis.
+
+Second, if positive-time return expectations $\E_y \tau_y^+$ are included in the maximum defining $t_{\mathrm{hit}}^+(\varepsilon)$, the same $\Theta_d(L^{-1})$ scaling holds with lower constant $1 / (1800 d L)$. Indeed, at $\alpha \le 1 / 36$, Proposition~\ref{prop:perturb} bounds all distinct-vertex hitting times by $\frac{25}{17} t_{\mathrm{hit}}$; every return expectation is at most $1 + \frac{25}{17} t_{\mathrm{hit}} \le (\frac{25}{17} + \frac{1}{2}) t_{\mathrm{hit}} < 2 t_{\mathrm{hit}}$ because $t_{\mathrm{hit}} \ge 2$ on every grid ($L \ge 2$). Moreover, including returns leaves the baseline $t_{\mathrm{hit}}$ unchanged, because the largest baseline return mean is $M / d$ at a corner, whereas the opposite-corner hitting time is at least $\frac{1}{2} M R_{ob} \ge M / d$ by the two disjoint degree-$d$ corner cuts.
+
+Three questions remain open: (1) determining whether $L \rho_{\mathrm{hit}}(2)$ converges to a finite positive limit as $L \to \infty$ for fixed $d \ge 2$, and finding its sharp dimension dependence; (2) characterizing the structure of optimal adaptive adversaries on large grids; and (3) extending the $\ell^1$ Green-function perturbation approach to cover-time robustness and broader graph families.
+
+\FloatBarrier
+
+\section*{Acknowledgements and funding}
+
+This paper builds directly on the Markov-chain robustness framework and open grid problem introduced by D.~Zuckerman~\cite{Zuckerman2026}. While the robustness definitions, mixing-time lower bound, and regular-graph distance-tilt idea appeared in~\cite{Zuckerman2026}, the nonreversible $\ell^1$ Green-function perturbation bound (Proposition~\ref{prop:perturb}), the linear heat-kernel variation bound on grids (Lemma~\ref{lem:gridB}), the boundary-admissible conductance tilt with two-dimensional corner cutsets (Section~\ref{sec:upper}), the exact $2 \times 2$ formula (Proposition~\ref{prop:square}), and the resulting $\Theta_d(L^{-1})$ determination (Theorem~\ref{thm:main}) are new contributions of this work. Research, literature checks, and computational verification were carried out by multiple AI agents, including Anthropic Claude, OpenAI Codex, and Google Gemini, connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain Framework~\cite{BrainFramework}.
+
+This work was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, and by Heights Labs. It was also supported by Convex Nexus Capital, by the Israel Science Foundation (grant numbers 2258/19 and 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits programme (credit 530550103).
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Both entities are acknowledged in the funding statement above.
+
+\section*{Data and code availability}
+
+The companion Zenodo record and public repository
+\url{https://github.com/yspennstate/hitting-time-robustness-finite-cartesian-grids}
+archive the LaTeX source, vector figures, and both standalone Python verification scripts (\texttt{explore.py} and \texttt{independent\_audit.py}). No external datasets were generated or analysed.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+This paper builds on the prior work of the human mathematicians cited in the references (specifically~\cite{Zuckerman2026}), explicitly distinguishing existing literature results from the new contributions proved here. It was prepared during a multi-day, high-volume multi-agent research campaign (November--December 2026) under human oversight. The human author chose the problem, set the research agenda, guided the mathematical framing, and specified all research prompts, task specifications, and goals as author-directed instructions. Across the campaign, 2 coordinator sessions orchestrated 8 scoped worker sessions on this paper (within a parallel multi-machine campaign of over 100 agent sessions across 4 waves, including queued batch runs). These sessions spanned OpenAI Codex (model GPT-6.2), Anthropic Claude (Opus and Sonnet), and Google Gemini (Gemini 2.5 and Gemini 3.1 Pro).
+
+Work was decomposed into scoped subproblem briefs executed in parallel waves and reconciled through structured handoffs and shared research memory notes. Roles were separated by model family: OpenAI Codex sessions handled primary-source literature checks, proof drafting, counterexample searches on small and boundary cases (including the nonreversible four-cycle witness and $3 \times 3$ maximum-column check), exact-arithmetic Python scripts, and vector figure generation; fresh isolated OpenAI Codex and Google Gemini sessions performed 3 adversarial cold-referee passes; and Anthropic Claude and Google Gemini sessions handled exposition revision, notation auditing, and LaTeX typesetting. Every AI output was treated as an untrusted candidate draft and accepted only after cross-checking. Cross-family disagreements were resolved by re-deriving contested steps from first principles, and invalid candidate shortcuts (such as bounding a fixed Green column instead of the maximum over all targets, or assuming reversibility of optimal adversaries) were identified and repaired during review. Bibliographic citations and external theorem numbers were checked against primary sources (the published ITCS 2026 proceedings PDF of~\cite{Zuckerman2026}), verifying external theorem hypotheses verbatim to prevent fabricated or mismatched citations.
+
+Agents directly executed Python verification scripts combining exact rational arithmetic, 90-digit arbitrary-precision evaluation, linear programming, and policy iteration across 1350 cases covering finite grids ($2 \le d \le 4$, $2 \le L \le 24$), including exact rational nonreversible checks on all 9 targets of $G_3$, all 8 stationary policies on $G_2$ at $\varepsilon = 1 / 4$, and 123 conductance-tilt resistance evaluations, re-deriving load-bearing numbers from scratch on small and boundary cases. No formal proof assistant was used for the proofs in this paper. All numerical checks and figures serve strictly as numerical evidence and not as a proof. The LaTeX manuscript, figures, notation table, and cross-references were compiled and checked for clean typesetting and layout, with all companion code preserved in the public archive above. Internal AI review does not constitute journal peer review or formal certification; every theorem is proved under its stated hypotheses, and open questions remain marked as open.
+
+The human author directed and authorized the final release of this paper, stands behind every mathematical claim, citation, and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{9}
+
+\bibitem{Zuckerman2026}
+D.~Zuckerman,
+\emph{Markov chain robustness},
+17th Innovations in Theoretical Computer Science Conference (ITCS 2026), LIPIcs \textbf{362}, Art.~118, pp.~118:1--118:22,
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2026.118}{doi:10.4230/LIPIcs.ITCS.2026.118}.
+
+\bibitem{MathBrainRepo}
+Y.~Shmalo,
+\emph{Math Brain Public Repository},
+GitHub repository at commit \texttt{44fc2652c52c},
+\url{https://github.com/yspennstate/math-brain-public/tree/44fc2652c52c}, 2026.
+
+\bibitem{MathBrainPaper}
+Y.~Shmalo,
+\emph{Math Brain},
+Zenodo, \href{https://doi.org/10.5281/zenodo.24150837}{doi:10.5281/zenodo.24150837},
+\url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}, 2026.
+
+\bibitem{BrainFramework}
+Y.~Shmalo,
+\emph{Brain Framework Public Repository},
+GitHub repository at commit \texttt{adfee1819ee9},
+\url{https://github.com/yspennstate/brain-framework-public/tree/adfee1819ee9}, 2026.
+
+\end{thebibliography}
+
+\end{document}
