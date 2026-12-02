@@ -1,6 +1,6 @@
 # Hitting-time robustness of finite Cartesian grids
 
-**Author:** Yitzchak Shmalo (Einstein Institute of Mathematics, The Hebrew University of Jerusalem)
+**Author:** Yitzchak Shmalo (Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem)
 
 ## Summary
 We determine the exact order $\rho_{\mathrm{hit}}(2) = \Theta_d(L^{-1})$ of the factor-two adaptive multiplicative hitting-time robustness radius on the $d$-dimensional finite Cartesian grid $\{1, \dots, L\}^d$ for every fixed dimension $d \ge 2$:
